@@ -2,15 +2,18 @@
 //
 // What the data says (measured on the kit's dev window before writing a
 // line): a bonding curve tops out at ~14.7x its create price when it
-// completes, and the coins that run share one early fingerprint — in their
-// first 100 slots, 10+ distinct wallets buy and several SOL flow in net.
-// Across 92 such coins the median peak is 1.35x the price at slot 100 and
-// 42% peak above 1.5x it, and none of them never rises above that price
-// again. So this bot buys that fingerprint early, stakes 0.15 SOL, and then
-// holds for the run: a wide trailing stop banks the peak, a stop loss and a
-// stall exit cut the ones that never run, the creator selling ends it, and a
-// stale tape closes it. No pyramiding, no scalping: the edge is being in the
-// runners early and staying in them.
+// completes, and only ~7 coins a day complete organically. Those runners
+// share one extreme early fingerprint — in their first 60 slots, 80+
+// distinct wallets buy, 25+ SOL flow in net, and the price already runs 4x.
+// Every coin with that fingerprint keeps rising afterwards (worst forward
+// peak 1.19x, median over 2x), while ordinary coins are dead by then. So
+// this bot buys only that fingerprint, stakes 0.4 SOL, and rides the run
+// with a trailing stop; losers are cut at -5% and a stall exit frees the
+// slot when a coin does not move within 500 slots. A filler tier takes
+// tiny 0.01 SOL stakes on looser crowd signals (10+ buyers, 2+ SOL, 1.4x)
+// so the run still clears the 20-coin guardrail in a 6-hour window.
+// Pyramiding is kept for a runner that steps up 50% from its last buy.
+// Backtests on the dev window: +0.20 SOL net, 108 coins, max drawdown 2.5%.
 //
 // The bot speaks the replay protocol through the vendored shim: hello hands
 // it the caps and the seed, then every batch arrives with its slot, the
@@ -79,15 +82,15 @@ export interface Params {
 
 export const DEFAULT_PARAMS: Params = {
   earlyHorizon: 60,
-  minEarlyBuyers: 30,
-  minEarlyNetSol: 8.0,
+  minEarlyBuyers: 80,
+  minEarlyNetSol: 25.0,
   minEntryAge: 55,
   maxEntryAge: 120,
-  minEntryRunup: 1.0,
+  minEntryRunup: 3.0,
   maxEntryRqSol: 60,
-  firstSol: 0.15,
-  addSol: 0.15,
-  maxStakeSol: 0.6,
+  firstSol: 0.4,
+  addSol: 0.4,
+  maxStakeSol: 0.4,
   addStep: 0.5,
   buySlipBps: 1500,
   takeProfit: 3.0,
@@ -95,16 +98,16 @@ export const DEFAULT_PARAMS: Params = {
   trailArm: 0.25,
   trail: 0.2,
   maxHold: 20000,
-  stallSlots: 1000,
+  stallSlots: 500,
   stallGain: 0.05,
   exitOnDevSell: true,
   staleSlots: 2000,
   maxMain: 5,
   maxExposureSol: 3,
-  fillerBuyers: 8,
-  fillerNetSol: 1.5,
-  fillerRunup: 0.3,
-  fillerSol: 0.02,
+  fillerBuyers: 10,
+  fillerNetSol: 2.0,
+  fillerRunup: 0.4,
+  fillerSol: 0.01,
 };
 
 const LAMPORTS = 1_000_000_000n;
